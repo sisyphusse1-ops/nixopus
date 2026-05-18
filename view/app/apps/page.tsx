@@ -266,7 +266,7 @@ function AppsPage() {
 
   const columns = useAppTableColumns();
 
-  if (selfHosted === null || isLoadingApplications || isLoading) {
+  if (selfHosted === null || isLoading) {
     return <AppsPageSkeleton />;
   }
 

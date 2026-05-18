@@ -128,14 +128,31 @@ function useGetDeployedApplications() {
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
   useEffect(() => {
-    getSelfHosted().then(setSelfHosted);
+    let isMounted = true;
+
+    getSelfHosted()
+      .then((value) => {
+        if (isMounted) {
+          setSelfHosted(value);
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to get self-hosted config:', error);
+        if (isMounted) {
+          setSelfHosted(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (!isLoadingApplications) {
+    if (!isLoadingApplications || applications) {
       setHasLoadedOnce(true);
     }
-  }, [isLoadingApplications]);
+  }, [isLoadingApplications, applications]);
 
   const activeConnectorId = useAppSelector((state) => state.githubConnector.activeConnectorId);
   const code = searchParams.get('code');
